@@ -7,10 +7,12 @@ import { useAppDispatch, useAppSelector } from '../../store/typedHooks'
 import { filterActions } from '../../store/slices/filter/filterSlice';
 import { useState } from 'react';
 import SkillListTemplate from '../../shared/SkillListTemplate/SkillListTemplate';
+import { useSearchParams } from 'react-router-dom';
 
 export function SkillSettings() {
   const [skillString, setSkillString] = useState('')
   const dispatch = useAppDispatch()
+  const [searchParams, setSearchParams] = useSearchParams();
   const skills = useAppSelector(state => state.filter.skills)
 
   function addSkill() {
@@ -19,6 +21,11 @@ export function SkillSettings() {
   }
 
   function removeSkill(skill: string) {
+    if (skills.length === 1) {
+      searchParams.delete('skills')
+      setSearchParams(searchParams)
+    }
+
     dispatch(filterActions.removeSkill(skill))
   }
 

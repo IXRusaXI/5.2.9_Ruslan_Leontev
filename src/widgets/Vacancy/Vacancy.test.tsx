@@ -1,149 +1,241 @@
-// import { describe, it, expect } from 'vitest'
-// import { screen } from '@testing-library/react'
+import { describe, it, expect } from 'vitest';
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 
-// import { renderWithProviders } from '../../test-utils/render'
-// import { Vacancy } from './Vacancy'
-// import type { Vacancy as VacancyType } from '../../pages/types/types'
+import { renderWithProviders } from '../../test-utils/render';
+import { Vacancy } from './Vacancy';
+import type { Vacancy as VacancyType } from '../../pages/types/types';
 
-// describe('Vacancy', () => {
-//   const baseVacancy: VacancyType = {
-//     id: '1',
-//     name: 'Frontend разработчик',
-//     url: 'https://example.com/vacancy/1',
-//     salary: {
-//       from: null,
-//       to: null,
-//       currency: 'RUR',
-//       gross: false,
-//     },
-//     area: {
-//       id: 'spb',
-//       name: 'Санкт-Петербург',
-//     },
-//     experience: {
-//       id: 'exp-3',
-//       name: 'Опыт от 3 лет',
-//     },
-//     schedule: {
-//       id: 'full-day',
-//       name: 'Полный день',
-//     },
-//     employer: {
-//       id: 'emp-1',
-//       name: 'ООО Рога и Копыта',
-//       logo_urls: {
-//         '90': 'https://example.com/logo-90.png',
-//       },
-//     },
-//     snippet: {
-//       requirement: null,
-//       responsibility: null,
-//     },
-//     alternate_url: 'https://example.com/vacancy/1/alt',
-//     description: 'Описание вакансии',
-//   }
+function renderVacancy(vacancy: VacancyType) {
+  return renderWithProviders(
+    <MemoryRouter>
+      <Vacancy vacancy={vacancy} />
+    </MemoryRouter>
+  );
+}
 
-//   it('рендерит основные данные вакансии и кнопки действий', () => {
-//     renderWithProviders(<Vacancy vacancy={baseVacancy} />)
+const baseVacancy: VacancyType = {
+  id: '123',
+  name: 'Frontend‑разработчик',
+  salary: {
+    from: 100000,
+    to: 150000,
+    currency: 'RUR',
+    gross: true,
+  },
+  area: {
+    id: 'area-001',
+    name: 'Москва',
+  },
+  experience: {
+    id: 'exp-001',
+    name: 'Нет опыта',
+  },
+  schedule: {
+    id: 'schedule-001',
+    name: 'Полный день',
+  },
+  employer: {
+    id: 'employer-001',
+    name: 'Tech Corp',
+  },
+  snippet: {
+    requirement: 'React, TypeScript',
+    responsibility: 'Разработка интерфейсов',
+  },
+  alternate_url: 'https://hh.ru/vacancy/123',
+  description: 'Описание вакансии',
+};
 
-//     expect(
-//       screen.getByRole('heading', {
-//         level: 3,
-//         name: /Frontend разработчик/i,
-//       })
-//     ).toBeInTheDocument()
+describe('Vacancy – базовый рендер', () => {
+  it('отображает название вакансии, зарплату, опыт, компанию и город', () => {
+    renderVacancy(baseVacancy);
 
-//     expect(screen.getByText('Опыт от 3 лет')).toBeInTheDocument()
-//     expect(screen.getByText('ООО Рога и Копыта')).toBeInTheDocument()
-//     expect(screen.getByText('Санкт-Петербург')).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { level: 3, name: /Frontend‑разработчик/i })
+    ).toBeInTheDocument();
 
-//     expect(screen.getByRole('button', { name: 'Смотреть вакансию' })).toBeInTheDocument()
-//     expect(screen.getByRole('button', { name: 'Откликнуться' })).toBeInTheDocument()
-//   })
+    expect(
+      screen.getByText(/100000 - 150000/i)
+    ).toBeInTheDocument();
 
-//   it('отображает только "От {from}" когда указана только нижняя граница зарплаты', () => {
-//     const vacancy: VacancyType = {
-//       ...baseVacancy,
-//       salary: {
-//         from: 100000,
-//         to: null,
-//         currency: 'RUR',
-//         gross: false,
-//       },
-//     }
+    expect(
+      screen.getByText(/Нет опыта/i)
+    ).toBeInTheDocument();
 
-//     renderWithProviders(<Vacancy vacancy={vacancy} />)
+    expect(
+      screen.getByText('Москва')
+    ).toBeInTheDocument();
 
-//     expect(screen.getByText(/От 100000/)).toBeInTheDocument()
-//     expect(screen.queryByText(/До 100000/)).not.toBeInTheDocument()
-//   })
+    expect(
+      screen.getByText('Tech Corp')
+    ).toBeInTheDocument();
+  });
 
-//   it('отображает только "До {to}" когда указана только верхняя граница зарплаты', () => {
-//     const vacancy: VacancyType = {
-//       ...baseVacancy,
-//       salary: {
-//         from: null,
-//         to: 200000,
-//         currency: 'RUR',
-//         gross: false,
-//       },
-//     }
+  it('отображает кнопки "Смотреть вакансию" и "Откликнуться"', () => {
+    renderVacancy(baseVacancy);
 
-//     renderWithProviders(<Vacancy vacancy={vacancy} />)
+    const viewButton = screen.getByRole('button', { name: /Смотреть вакансию/i });
+    const respondButton = screen.getByRole('button', { name: /Откликнуться/i });
 
-//     expect(screen.getByText(/До 200000/)).toBeInTheDocument()
-//     expect(screen.queryByText(/От 200000/)).not.toBeInTheDocument()
-//   })
+    expect(viewButton).toBeInTheDocument();
+    expect(respondButton).toBeInTheDocument();
+  });
 
-//   it('отображает диапазон зарплаты, когда указаны обе границы', () => {
-//     const vacancy: VacancyType = {
-//       ...baseVacancy,
-//       salary: {
-//         from: 100000,
-//         to: 200000,
-//         currency: 'RUR',
-//         gross: false,
-//       },
-//     }
+  it('ссылка "Смотреть вакансию" ведет на корректный путь', () => {
+    renderVacancy(baseVacancy);
 
-//     renderWithProviders(<Vacancy vacancy={vacancy} />)
+    const link = screen.getByRole('link', { name: /Смотреть вакансию/i });
+    expect(link).toHaveAttribute('href', '/vacancy/123');
+  });
+});
 
-//     expect(screen.getByText(/100000 - 200000/)).toBeInTheDocument()
-//   })
+describe('Vacancy – отображение зарплаты при разных комбинациях from/to', () => {
+  it('показывает "От X ₽", если задан только from', () => {
+    const vacancy: VacancyType = {
+      ...baseVacancy,
+      salary: {
+        from: 80000,
+        to: null,
+        currency: 'RUR',
+        gross: true,
+      },
+    };
 
-//   it('отображает корректный бейдж для разных графиков работы', () => {
-//     const fullDayVacancy: VacancyType = {
-//       ...baseVacancy,
-//       schedule: { id: 'full-day', name: 'Полный день' },
-//     }
+    renderVacancy(vacancy);
 
-//     const remoteVacancy: VacancyType = {
-//       ...baseVacancy,
-//       schedule: { id: 'remote', name: 'Удаленная работа' },
-//     }
+    expect(screen.getByText(/От 80000/i)).toBeInTheDocument();
+    expect(screen.queryByText(/80000 -/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/До 80000/i)).not.toBeInTheDocument();
+  });
 
-//     const flexibleVacancy: VacancyType = {
-//       ...baseVacancy,
-//       schedule: { id: 'flex', name: 'Гибкий график' },
-//     }
+  it('показывает "До X ₽", если задан только to', () => {
+    const vacancy: VacancyType = {
+      ...baseVacancy,
+      salary: {
+        from: null,
+        to: 120000,
+        currency: 'RUR',
+        gross: true,
+      },
+    };
 
-//     renderWithProviders(
-//       <>
-//         <Vacancy vacancy={fullDayVacancy} />
-//         <Vacancy vacancy={remoteVacancy} />
-//         <Vacancy vacancy={flexibleVacancy} />
-//       </>
-//     )
+    renderVacancy(vacancy);
 
-//     expect(screen.getByText('Полный день')).toBeInTheDocument()
-//     expect(screen.getByText('Удаленная работа')).toBeInTheDocument()
-//     expect(screen.getByText('Гибкий график')).toBeInTheDocument()
-//   })
-// })
+    expect(screen.getByText(/До 120000/i)).toBeInTheDocument();
+    expect(screen.queryByText(/120000 -/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/От 120000/i)).not.toBeInTheDocument();
+  });
 
-// /*
-// Что проверяем:
-// - Рендерятся основные данные вакансии (название, опыт, работодатель, город) и обе кнопки действий.
-// - Логика условного отображения зарплаты: только "От", только "До" и диапазон при обеих границах.
-// - Для разных значений schedule рендерятся корректные бейджи с текстами "Полный день", "Удаленная работа" и "Гибкий график".
-// */
+  it('показывает диапазон "from - to ₽", если заданы оба значения', () => {
+    const vacancy: VacancyType = {
+      ...baseVacancy,
+      salary: {
+        from: 50000,
+        to: 90000,
+        currency: 'RUR',
+        gross: false,
+      },
+    };
+
+    renderVacancy(vacancy);
+
+    expect(screen.getByText(/50000 - 90000/i)).toBeInTheDocument();
+  });
+
+  it('не показывает блок зарплаты, если salary отсутствует', () => {
+    const vacancy: VacancyType = {
+      ...baseVacancy,
+      salary: undefined as unknown as VacancyType['salary'],
+    };
+
+    renderVacancy(vacancy);
+
+    expect(screen.queryByText(/От /i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/До /i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/₽/i)).not.toBeInTheDocument();
+  });
+});
+
+describe('Vacancy – отображение бейджа расписания', () => {
+  it('показывает бейдж "Полный день"', () => {
+    const vacancy: VacancyType = {
+      ...baseVacancy,
+      schedule: {
+        id: 'schedule-001',
+        name: 'Полный день',
+      },
+    };
+
+    renderVacancy(vacancy);
+
+    const badge = screen.getByText('Полный день');
+    expect(badge).toBeInTheDocument();
+  });
+
+  it('показывает бейдж "Удаленная работа"', () => {
+    const vacancy: VacancyType = {
+      ...baseVacancy,
+      schedule: {
+        id: 'schedule-002',
+        name: 'Удаленная работа',
+      },
+    };
+
+    renderVacancy(vacancy);
+
+    const badge = screen.getByText('Удаленная работа');
+    expect(badge).toBeInTheDocument();
+  });
+
+  it('показывает бейдж "Гибкий график"', () => {
+    const vacancy: VacancyType = {
+      ...baseVacancy,
+      schedule: {
+        id: 'schedule-003',
+        name: 'Гибкий график',
+      },
+    };
+
+    renderVacancy(vacancy);
+
+    const badge = screen.getByText('Гибкий график');
+    expect(badge).toBeInTheDocument();
+  });
+
+  it('не отображает бейдж расписания, если schedule отсутствует', () => {
+    const vacancy: VacancyType = {
+      ...baseVacancy,
+      schedule: null,
+    };
+
+    renderVacancy(vacancy);
+
+    expect(screen.queryByText('Полный день')).not.toBeInTheDocument();
+    expect(screen.queryByText('Удаленная работа')).not.toBeInTheDocument();
+    expect(screen.queryByText('Гибкий график')).not.toBeInTheDocument();
+  });
+});
+
+describe('Vacancy – взаимодействие пользователя', () => {
+  it('клик по "Смотреть вакансию" возможен и ссылка имеет корректный href', async () => {
+    const user = userEvent.setup();
+    renderVacancy(baseVacancy);
+
+    const link = screen.getByRole('link', { name: /Смотреть вакансию/i });
+    expect(link).toHaveAttribute('href', '/vacancy/123');
+
+    await user.click(link);
+  });
+
+  it('кнопка "Откликнуться" кликабельна', async () => {
+    const user = userEvent.setup();
+    renderVacancy(baseVacancy);
+
+    const button = screen.getByRole('button', { name: /Откликнуться/i });
+    await user.click(button);
+
+    expect(button).toBeInTheDocument();
+  });
+});

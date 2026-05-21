@@ -1,24 +1,13 @@
-import { Navigate, Route, Routes } from "react-router-dom"
+import { createHashRouter, createRoutesFromElements, Navigate, Route, RouterProvider } from "react-router-dom"
 import Layout from "./layout/layoutPage"
 import List from "./main/vacancyListPage"
 import VacancyPage from "./vacancy/vacancyPage"
 import ErrorPage from "./error/ErrorPage"
-import { useEffect } from "react"
-import { vacanciesActions } from "../store/slices/vacancies/vacanciesSlice"
-import VacanciesData from "./data/vacancies"
-import { useAppDispatch } from '../store/typedHooks'
+import { vacanciesLoader } from "../tools/loaders/vacanciesLoader"
+import CircleLoader from "../shared/CircleLoader/CircleLoader"
 
-function App() {
-  const dispatch = useAppDispatch()
-
-  useEffect(() => {
-    dispatch(vacanciesActions.setAllVacancies(VacanciesData))
-  }, [])
-
-  return (
-    <>
-      <Routes>
-        <Route path="/" element={<Layout />}>
+const routes = createRoutesFromElements(
+        <Route path="/" element={<Layout />} loader={vacanciesLoader} hydrateFallbackElement={<CircleLoader />}>
           <Route 
             path="" 
             element={<Navigate to="/vacancies/moscow" replace />}
@@ -28,11 +17,18 @@ function App() {
             element={<Navigate to="/vacancies/moscow" replace />}
           />
           <Route path="/vacancies/moscow" element={<List city="Москва" />} />
-          <Route path="/vacancies/petersburg" element={<List city="Санкт-Петербург" />} />
-          <Route path="vacancy/:id" element={<VacancyPage />} errorElement={<ErrorPage />} />
+          <Route path="/vacancies/petersburg" element={<List city="Санкт‑Петербург" />} />
+          <Route path="vacancy/:id" element={<VacancyPage />} />
           <Route path="*" element={<ErrorPage />} />
         </Route>
-      </Routes>
+)
+
+const router = createHashRouter(routes)
+
+function App() {
+  return (
+    <>
+      <RouterProvider router={router}/>
     </>
   )
 }

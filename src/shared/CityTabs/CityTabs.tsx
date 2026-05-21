@@ -12,7 +12,7 @@ function CityTabs() {
   const handleTabChange = (value: string | null) => {
     switch (value) {
       case 'Москва': navigate(`/vacancies/moscow?${searchParams.toString()}`); break;
-      case 'Санкт-Петербург': navigate(`/vacancies/petersburg?${searchParams.toString()}`);
+      case 'Санкт‑Петербург': navigate(`/vacancies/petersburg?${searchParams.toString()}`);
     }
   };
 
@@ -22,10 +22,10 @@ function CityTabs() {
     >
       <Tabs.List>
         <Tabs.Tab value="Москва">Москва</Tabs.Tab>
-        <Tabs.Tab value="Санкт-Петербург">Санкт-Петербург</Tabs.Tab>
+        <Tabs.Tab value="Санкт‑Петербург">Санкт‑Петербург</Tabs.Tab>
       </Tabs.List>
       <Tabs.Panel value="Москва"><VacancyList /></Tabs.Panel>
-      <Tabs.Panel value="Санкт-Петербург"><VacancyList /></Tabs.Panel>
+      <Tabs.Panel value="Санкт‑Петербург"><VacancyList /></Tabs.Panel>
     </Tabs>
   );
 }

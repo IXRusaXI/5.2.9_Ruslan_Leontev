@@ -2,7 +2,7 @@ import { configureStore } from '@reduxjs/toolkit'
 import vacancyReducer from './slices/vacancies/vacanciesSlice'
 import filterReducer from './slices/filter/filterSlice'
 import pageReducer from './slices/page/pageSlice'
-import tabsReducer from './slices/tabs/tabsSlice'
+import errorReducer from './slices/error/errorSlice'
 
 export interface Item {
     id: number,
@@ -16,7 +16,7 @@ export const store = configureStore({
     vacancy: vacancyReducer,
     filter: filterReducer,
     page: pageReducer,
-    tabs: tabsReducer
+    error: errorReducer
   },
 })
 

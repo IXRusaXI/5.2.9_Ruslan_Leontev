@@ -42,6 +42,8 @@ const vacanciesSlice = createSlice({
               isSkillsMatched = true
             }
 
+            console.log(city)
+
             if (city.length > 0 && vacancy.area.name.toLowerCase().includes(city.toLowerCase())) {
               isCityMatched = true
             }
@@ -50,6 +52,7 @@ const vacanciesSlice = createSlice({
         })
 
         console.log('filtered', state.filtered)
+        console.log('all', state.all.length)
     },
   }
 });

@@ -24,17 +24,19 @@ function isSameArray(a: string[], b: string[]) {
   return a.length === b.length && a.every((item, index) => item === b[index]);
 }
 
-function buildQueryParams(state: FilterState, UrlSearchString: string) {
+function buildQueryParams(state: FilterState, urlSearchString: string, urlSkills: string[]) {
   const params = new URLSearchParams();
 
 
   if (state.searchString.length > 0) {
     params.set("searchString", state.searchString);
-  } else if (UrlSearchString.length > 0) {
-    params.set("searchString", UrlSearchString);
+  } else if (urlSearchString.length > 0) {
+    params.set("searchString", urlSearchString);
   }
 
-  if (state.skills.length > 0) {
+  if (state.skills.length === 0 && urlSkills.length > 0) {
+    params.set("skills", urlSkills.join(","));
+  } else if (state.skills.length > 0 ) {
     params.set("skills", state.skills.join(","));
   }
 
@@ -63,7 +65,7 @@ export function useQueryParams() {
   ]);
 
   useEffect(() => {
-    const nextParams = buildQueryParams(filterState, urlState.searchString);
+    const nextParams = buildQueryParams(filterState, urlState.searchString, urlState.skills);
 
     if (nextParams.toString() !== searchParams.toString()) {
       setSearchParams(nextParams);

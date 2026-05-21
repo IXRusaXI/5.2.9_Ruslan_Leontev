@@ -11,6 +11,8 @@ import { pageActions } from './../../store/slices/page/pageSlice';
 import CityTabs from '../../shared/CityTabs/CityTabs';
 import { useQueryParams } from '../../tools/params/ParamTool';
 import { filterActions } from '../../store/slices/filter/filterSlice';
+import { errorActions } from '../../store/slices/error/errorSlice';
+import ErrorModal from '../../shared/ErrorModal/ErrorModal';
 
 interface ListProps {
   city: string
@@ -20,6 +22,7 @@ function App({city}: ListProps) {
   useQueryParams()
 
   const dispatch = useAppDispatch()
+  const pageLimit = useAppSelector(state => state.page.limit)
   const all = useAppSelector(state => state.vacancy.all)
   const skills = useAppSelector(state => state.filter.skills)
   const searchString = useAppSelector(state => state.filter.searchString)
@@ -27,7 +30,16 @@ function App({city}: ListProps) {
   const activePageNumber = useAppSelector(state => state.page.activePageNumber)
   const total = useAppSelector(state => state.page.total)
   const filteredList = useAppSelector(state => state.vacancy.filtered)
-  const pageLimit = 10
+  const errorIsOpen = useAppSelector(state => state.error.showErrorModal)
+
+  useEffect(() => {
+    if (!errorIsOpen) return
+
+    const timer = setTimeout(() => dispatch(errorActions.hideError()), 6000)
+    return () => {
+      clearTimeout(timer)
+    }
+  }, [errorIsOpen])
 
   useEffect(() => {
     dispatch(filterActions.updateCity(city))
@@ -55,8 +67,8 @@ function App({city}: ListProps) {
     dispatch(pageActions.setActivePageList({filtered: filteredList, page: activePageNumber}))
   }, [activePageNumber, total])
 
-  return (
-    <Box bg='#F6F6F7' mih='100vh' pb='xl' >
+  return (<>
+    <Box bg='#F6F6F7' mih='100vh'>
       <ContentContainer>
         <PageTitle />
       </ContentContainer>
@@ -73,6 +85,10 @@ function App({city}: ListProps) {
         </Group>
       </ContentContainer>
     </ Box>
+
+    {errorIsOpen && <ErrorModal />}
+  </>
+
   )
 }
 

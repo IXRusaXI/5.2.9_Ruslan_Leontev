@@ -1,18 +1,20 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';// предполагаем, что интерфейс Vacancy лежит в types.ts
 import type { Vacancy } from '../../../pages/types/types';
-
+import { vacanciesActions } from '../vacancies/vacanciesSlice';
 
 // Начальное состояние
 interface PaginationState {
     activePageNumber: number,
     activePageList: Vacancy[],
-    total: number
+    total: number,
+    limit: number
 }
 
 const initialState: PaginationState = {
     activePageNumber: 1,
     total: 0,
-    activePageList: []
+    activePageList: [],
+    limit: 4
 };
 
 // Создание slice
@@ -27,11 +29,14 @@ const pageSlice = createSlice({
         state.activePageNumber = action.payload
     },
     setActivePageList: (state, action: PayloadAction<{filtered: Vacancy[], page: number}>) => {
-        const limit = 10
-
-        state.activePageList = action.payload.filtered.slice((action.payload.page - 1) * limit, action.payload.page * limit)
+        state.activePageList = action.payload.filtered.slice((action.payload.page - 1) * state.limit, action.payload.page * state.limit)
     }
-  }
+  },
+  extraReducers: (builder) => {
+    builder.addCase(vacanciesActions.filterVacancies, (state) => {
+      state.activePageNumber = 1;
+    });
+  },
 });
 
 export const pageActions = pageSlice.actions;
