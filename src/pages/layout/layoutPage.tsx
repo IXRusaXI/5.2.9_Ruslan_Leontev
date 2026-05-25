@@ -11,7 +11,6 @@ function Layout() {
   const { vacancies, error } = useLoaderData();
 
   useEffect(() => {
-    console.log(vacancies)
     dispatch(vacanciesActions.setAllVacancies(vacancies))
   }, [vacancies])
 

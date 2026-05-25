@@ -42,17 +42,12 @@ const vacanciesSlice = createSlice({
               isSkillsMatched = true
             }
 
-            console.log(city)
-
             if (city.length > 0 && vacancy.area.name.toLowerCase().includes(city.toLowerCase())) {
               isCityMatched = true
             }
 
             return isSearchStringMatched && isSkillsMatched && isCityMatched
         })
-
-        console.log('filtered', state.filtered)
-        console.log('all', state.all.length)
     },
   }
 });
